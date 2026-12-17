@@ -2,7 +2,8 @@
 
 Not implemented yet: notes for the next edit of `fluent_mcp_server.py`.
 
-0. **BUG (one line): `t_launch` calls an undefined `healthy()`** (`fluent_mcp_server.py:310`).
+0. **DONE 2026-12-17.** ~~BUG (one line): `t_launch` calls an undefined `healthy()`~~ Fixed: it now refuses only
+   while a solve runs or the old session still answers; a dead session is replaced. (`fluent_mcp_server.py:310`).
    Any `fluent_launch` after a session existed (e.g. after `session.exit()` from meshing, to
    start the solver) fails with `NameError: name 'healthy' is not defined`. Fix:
    `if S.session is not None and health(S.session) != "dead":`. Workaround until then:

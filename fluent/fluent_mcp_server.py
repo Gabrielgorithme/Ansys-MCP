@@ -307,9 +307,12 @@ def _s(f, default=None):
 # --------------------------------------------------------------------------
 
 def t_launch(a):
-    if S.session is not None and healthy(S.session):
-        raise ToolError("already connected to a Fluent session (%s, %s). Close it in Fluent first, or use "
-                        "fluent_status." % (S.mode, S.origin))
+    if S.session is not None:
+        require_idle()                      # never probe (or replace) a session while it solves
+        state = health(S.session)
+        if state != "dead":
+            raise ToolError("already connected to a Fluent session (%s, %s, %s). Close it in Fluent first, or "
+                            "use fluent_status." % (S.mode, S.origin, "not answering" if state == "busy" else "alive"))
     roots = ansys_roots()
     if not roots:
         raise ToolError("no Ansys install with Fluent found")
