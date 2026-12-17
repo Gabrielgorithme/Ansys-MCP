@@ -1,3 +1,17 @@
+# Ansys MCP servers for Claude
+
+Two independent MCP servers, each with its own installer:
+
+| Folder | App | How it connects |
+|---|---|---|
+| this folder | Ansys Workbench + Mechanical | IronPython bridge inside Workbench, TCP 127.0.0.1:48240 |
+| [`fluent/`](fluent/README.md) | Ansys Fluent | PyFluent (bundled with Ansys) over Fluent's gRPC server |
+
+Install either or both: `python install.py` for Workbench/Mechanical, `python fluent\install.py` for Fluent.
+Then fully quit and reopen Claude Desktop.
+
+---
+
 # Ansys Workbench / Mechanical MCP bridge
 
 Lets Claude drive the Ansys Workbench you already have open, and the Mechanical models in it
