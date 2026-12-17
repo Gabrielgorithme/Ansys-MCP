@@ -1,5 +1,7 @@
 # Ansys MCP servers for Claude
 
+**New here? Follow the step-by-step [install guide](INSTALL.md): download, double-click `install.bat`, done.**
+
 Two independent MCP servers, each with its own installer:
 
 | Folder | App | How it connects |
