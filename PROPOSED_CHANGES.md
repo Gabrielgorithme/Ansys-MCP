@@ -1,4 +1,4 @@
-# Proposed changes to ansys-mcp / claude_wb_bridge.py (from the Aero_Topic2 session, 2026-12-10)
+# Proposed changes to ansys-mcp / claude_wb_bridge.py (from the HAWT FSI session, examples/hawt-fsi, 2026-12-10)
 
 Not implemented yet: notes for the next edit.
 

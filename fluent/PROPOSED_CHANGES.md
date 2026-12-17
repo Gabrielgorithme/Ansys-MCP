@@ -1,4 +1,4 @@
-# Proposed changes to fluent-mcp (from the Aero_Topic2 HAWT session, 2026-12-10)
+# Proposed changes to fluent-mcp (from the HAWT FSI session, examples/hawt-fsi, 2026-12-10)
 
 Not implemented yet: notes for the next edit of `fluent_mcp_server.py`.
 

@@ -1,0 +1,33 @@
+# encoding: utf-8
+# Workbench batch test: runwb2 -B -R batch_test.wbjn  (IronPython 2.7 journal)
+import os, traceback
+LOG = r"C:\path\to\hawt-fsi\fea\batch_test.log"
+def log(s):
+    f = open(LOG, "a"); f.write(str(s) + "\n"); f.close()
+log("start")
+try:
+    template = GetTemplate(TemplateName="Static Structural", Solver="ANSYS")
+    system = template.CreateSystem()
+    log("system " + system.Name)
+    geom = system.GetContainer(ComponentName="Geometry")
+    geom.SetFile(FilePath=r"C:\path\to\hawt-fsi\geometry\blade_unswept_skin.step")
+    log("geometry set")
+    system.GetComponent(Name="Geometry").Update(AllDependencies=True)
+    log("geometry updated")
+    model = system.GetContainer(ComponentName="Model")
+    model.Edit(Interactive=False)
+    log("mechanical open")
+    cmd = '''
+body = ExtAPI.DataModel.GeoData.Assemblies[0].Parts[0].Bodies[0]
+mesh = Model.Mesh
+mesh.ElementSize = Quantity("150 [mm]")
+mesh.GenerateMesh()
+open(r"C:\\path\\to\\hawt-fsi\\fea\\batch_test.log", "a").write("mech: body area %s, faces %d, nodes %d, elements %d\\n" % (body.Area, len(body.Faces), mesh.Nodes, mesh.Elements))
+'''
+    model.SendCommand(Language="Python", Command=cmd)
+    log("command sent")
+    Save(FilePath=r"C:\path\to\hawt-fsi\fea\batch_test.wbpj", Overwrite=True)
+    log("saved")
+except:
+    log(traceback.format_exc())
+log("end")

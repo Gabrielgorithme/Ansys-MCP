@@ -1,0 +1,46 @@
+﻿# encoding: utf-8
+# One-way FSI structural runs in batch Workbench:
+#   RunWB2.exe -B -R fea_run.wbjn      (cases read from fea_cases.json, written by the driver)
+# One Static Structural system per case, sharing one Engineering Data material; project saved
+# to fea\Topic2_FSI_batch.wbpj so every model and result file is kept.
+import json, traceback
+D = r"C:\path\to\hawt-fsi\fea"
+cfg = json.loads(open(D + r"\fea_cases.json").read())
+LOG = D + r"\fea_run.log"
+def log(s):
+    f = open(LOG, "a"); f.write(str(s) + "\n"); f.close()
+MECH = open(D + r"\fea_mech.py").read()
+log("=== start, %d cases" % len(cfg["cases"]))
+template = GetTemplate(TemplateName="Static Structural", Solver="ANSYS")
+first = None
+for c in cfg["cases"]:
+    try:
+        if first is None:
+            system = template.CreateSystem(Name=c["tag"])
+            ed = system.GetContainer(ComponentName="Engineering Data")
+            m = ed.CreateMaterial(Name=cfg["material"]["name"])
+            el = m.CreateProperty(Name="Elasticity", Behavior="Isotropic", Qualifiers={"Definition": "", "Behavior": "Isotropic"})
+            el.SetData(Variables=["Young's Modulus"], Values=[["%g [Pa]" % cfg["material"]["E_Pa"]]])
+            el.SetData(Variables=["Poisson's Ratio"], Values=[[str(cfg["material"]["nu"])]])
+            de = m.CreateProperty(Name="Density", Qualifiers={"Definition": "", "Behavior": ""})
+            de.SetData(Variables=["Density"], Values=[["%g [kg m^-3]" % cfg["material"]["rho"]]])
+            first = system
+        else:
+            system = template.CreateSystem(Name=c["tag"], Position="Below", RelativeTo=first)
+            system.GetComponent(Name="Engineering Data").ReplaceWithShare(TargetSystem=system, ComponentToShare=first.GetComponent(Name="Engineering Data"), SourceSystem=first)
+        system.DisplayText = c["tag"]
+        system.GetContainer(ComponentName="Geometry").SetFile(FilePath=c["step"])
+        system.GetComponent(Name="Geometry").Update(AllDependencies=True)
+        system.GetComponent(Name="Model").Refresh()
+        model = system.GetContainer(ComponentName="Model")
+        model.Edit(Interactive=False)
+        case = dict(c); case["material"] = cfg["material"]["name"]; case["log"] = LOG
+        model.SendCommand(Language="Python", Command="CASE = %s\n%s" % (json.dumps(case), MECH))
+        model.Exit()
+        log("case %s sent" % c["tag"])
+        Save(FilePath=D + "\\" + cfg.get("project", "Topic2_FSI_batch") + ".wbpj", Overwrite=True)
+    except:
+        log("case %s FAILED\n%s" % (c.get("tag"), traceback.format_exc()))
+log("=== end")
+
+

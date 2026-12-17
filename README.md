@@ -9,6 +9,12 @@ Two independent MCP servers, each with its own installer:
 | this folder | Ansys Workbench + Mechanical | IronPython bridge inside Workbench, TCP 127.0.0.1:48240 |
 | [`fluent/`](fluent/README.md) | Ansys Fluent | PyFluent (bundled with Ansys) over Fluent's gRPC server |
 
+Also in this repo:
+
+- [`skills/`](skills/README.md): two Claude skills that teach Claude how to use these servers well.
+- [`examples/hawt-fsi/`](examples/hawt-fsi/README.md): a worked wind-turbine-blade one-way FSI project
+  (CadQuery → Fluent Meshing → Fluent → Mechanical), with the scripts that drove it.
+
 Install either or both: `python install.py` for Workbench/Mechanical, `python fluent\install.py` for Fluent.
 Then fully quit and reopen Claude Desktop.
 
